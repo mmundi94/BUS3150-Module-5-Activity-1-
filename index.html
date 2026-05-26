@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Governance Review Console — BUS3150</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F5F7FA;
+  --white:#FFFFFF;
+  --dark:#0F172A;
+  --slate:#475569;
+  --slate-light:#94A3B8;
+  --border:#E2E8F0;
+  --border-dark:#CBD5E1;
+
+  --primary:#1D4ED8;
+  --primary-light:#EFF6FF;
+  --primary-mid:#DBEAFE;
+
+  --dt-color:#BE123C;
+  --dt-bg:#FFF1F2;
+  --dt-border:#FECDD3;
+  --dt-mid:#FFE4E6;
+
+  --di-color:#B45309;
+  --di-bg:#FFFBEB;
+  --di-border:#FDE68A;
+  --di-mid:#FEF3C7;
+
+  --lr-color:#065F46;
+  --lr-bg:#ECFDF5;
+  --lr-border:#A7F3D0;
+  --lr-mid:#D1FAE5;
+
+  --correct:#059669;
+  --wrong:#DC2626;
+
+  --font:'Plus Jakarta Sans',sans-serif;
+  --radius:16px;
+  --shadow:0 1px 3px rgba(0,0,0,0.06),0 4px 16px rgba(0,0,0,0.05);
+  --shadow-lg:0 8px 32px rgba(0,0,0,0.10);
+}
+body{font-family:var(--font);background:var(--bg);color:var(--dark);min-height:100vh;overflow-x:hidden}
+
+/* ── TOPBAR ── */
+#topbar{
+  background:var(--dark);
+  color:#fff;
+  padding:0 28px;
+  height:58px;
+  display:flex;align-items:center;gap:14px;
+  position:sticky;top:0;z-index:100;
+}
+.tb-logo-text{
+  font-size:18px;font-weight:800;letter-spacing:-0.5px;
+  background:linear-gradient(135deg,#60A5FA,#818CF8);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.tb-divider{width:1px;height:24px;background:rgba(255,255,255,0.15);flex-shrink:0}
+.tb-title{font-size:13px;font-weight:600;color:#94A3B8}
+.tb-spacer{flex:1}
+.tb-uni{font-size:12px;color:rgba(255,255,255,0.4);font-weight:500}
+.tb-step{
+  font-size:12px;font-weight:700;color:#60A5FA;
+  background:rgba(96,165,250,0.12);
+  padding:4px 12px;border-radius:20px;
+  border:1px solid rgba(96,165,250,0.2);
+}
+
+/* ── PROGRESS BAR ── */
+#progress-track{
+  height:3px;background:var(--border);position:sticky;top:58px;z-index:99;
+}
+#progress-fill{
+  height:100%;background:linear-gradient(90deg,#1D4ED8,#818CF8);
+  width:0%;transition:width 0.5s ease;
+}
+
+/* ── SCREENS ── */
+.screen{display:none;flex-direction:column;align-items:center;min-height:calc(100vh - 61px)}
+.screen.active{display:flex}
+
+/* ══════════ INTRO ══════════ */
+#screen-intro{
+  background:var(--bg);
+  padding:0 20px 60px;
+  justify-content:flex-start;
+}
+.intro-hero{
+  width:100%;
+  background:linear-gradient(135deg,#1E3A6E 0%,#1D4ED8 50%,#4F46E5 100%);
+  padding:56px 20px 52px;
+  text-align:center;
+  margin-bottom:0;
+}
+.intro-chip{
+  display:inline-flex;align-items:center;gap:7px;
+  background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);
+  color:rgba(255,255,255,0.9);font-size:12px;font-weight:700;letter-spacing:0.5px;
+  text-transform:uppercase;padding:6px 16px;border-radius:20px;margin-bottom:22px;
+}
+.intro-hero h1{
+  font-size:36px;font-weight:800;color:#fff;
+  letter-spacing:-1px;line-height:1.15;margin-bottom:14px;
+  max-width:600px;margin-left:auto;margin-right:auto;
+}
+.intro-hero h1 em{font-style:normal;color:#93C5FD}
+.intro-hero p{
+  font-size:16px;color:rgba(255,255,255,0.72);
+  max-width:520px;margin:0 auto;line-height:1.65;
+}
+.intro-content{
+  max-width:780px;width:100%;margin:0 auto;
+  padding-top:36px;
+}
+.intro-role-card{
+  background:var(--white);border-radius:var(--radius);
+  border:1px solid var(--border);
+  padding:26px 28px;
+  display:flex;gap:20px;align-items:flex-start;
+  margin-bottom:22px;
+  box-shadow:var(--shadow);
+}
+.irc-icon{
+  width:50px;height:50px;border-radius:12px;
+  background:var(--primary-light);
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;flex-shrink:0;
+}
+.irc-label{font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:var(--slate-light);margin-bottom:4px}
+.irc-title{font-size:17px;font-weight:800;color:var(--dark);margin-bottom:6px}
+.irc-desc{font-size:14px;color:var(--slate);line-height:1.6}
+
+.intro-concepts{
+  background:var(--white);border-radius:var(--radius);
+  border:1px solid var(--border);
+  padding:24px 28px;margin-bottom:22px;
+  box-shadow:var(--shadow);
+}
+.ic-header{font-size:13px;font-weight:700;color:var(--dark);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.concept-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.concept-pill{
+  border-radius:12px;padding:14px 16px;
+  display:flex;flex-direction:column;gap:4px;
+}
+.cp-dt{background:var(--dt-bg);border:1px solid var(--dt-border)}
+.cp-di{background:var(--di-bg);border:1px solid var(--di-border)}
+.cp-lr{background:var(--lr-bg);border:1px solid var(--lr-border)}
+.cp-icon{font-size:20px;margin-bottom:4px}
+.cp-label{font-size:12px;font-weight:800;margin-bottom:3px}
+.cp-dt .cp-label{color:var(--dt-color)}
+.cp-di .cp-label{color:var(--di-color)}
+.cp-lr .cp-label{color:var(--lr-color)}
+.cp-desc{font-size:12px;color:var(--slate);line-height:1.45}
+
+.intro-note{
+  background:var(--primary-light);border:1px solid var(--primary-mid);
+  border-radius:12px;padding:14px 18px;
+  font-size:13.5px;color:#1E40AF;line-height:1.55;
+  margin-bottom:26px;
+  display:flex;gap:10px;align-items:flex-start;
+}
+.intro-note span{flex-shrink:0;font-size:16px}
+
+#btn-start{
+  width:100%;padding:16px;
+  background:var(--primary);color:#fff;
+  border:none;border-radius:14px;
+  font-family:var(--font);font-size:16px;font-weight:800;
+  cursor:pointer;transition:all 0.2s;letter-spacing:-0.2px;
+}
+#btn-start:hover{background:#1E40AF;transform:translateY(-2px);box-shadow:0 8px 24px rgba(29,78,216,0.35)}
+.intro-footer{text-align:center;margin-top:14px;font-size:12px;color:var(--slate-light)}
+
+/* ══════════ SIM SCREEN ══════════ */
+#screen-sim{
+  padding:32px 20px 60px;
+  justify-content:flex-start;
+  align-items:center;
+}
+.sim-content{max-width:780px;width:100%}
+
+/* Step dots */
+.step-trail{
+  display:flex;align-items:center;justify-content:center;
+  gap:0;margin-bottom:28px;
+}
+.step-node{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  position:relative;
+}
+.step-dot{
+  width:32px;height:32px;border-radius:50%;
+  border:2px solid var(--border-dark);background:var(--white);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:var(--slate-light);
+  transition:all 0.3s;position:relative;z-index:1;
+}
+.step-dot.active{
+  border-color:var(--primary);background:var(--primary);color:#fff;
+  box-shadow:0 0 0 5px rgba(29,78,216,0.15);
+  transform:scale(1.1);
+}
+.step-dot.done-correct{border-color:var(--correct);background:var(--correct);color:#fff}
+.step-dot.done-wrong{border-color:var(--wrong);background:var(--wrong);color:#fff}
+.step-dot.done-correct::after,.step-dot.done-wrong::after{
+  font-size:13px;
+}
+.step-line{
+  width:44px;height:2px;background:var(--border);
+  flex-shrink:0;transition:background 0.4s;
+}
+.step-line.done{background:var(--border-dark)}
+
+/* Case file card */
+.case-card{
+  background:var(--white);
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+  overflow:hidden;
+  box-shadow:var(--shadow);
+  margin-bottom:16px;
+}
+.case-top{
+  background:linear-gradient(135deg,var(--dark) 0%,#1E3A6E 100%);
+  padding:22px 28px;
+  display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+}
+.ct-left{}
+.ct-ref{
+  font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  color:rgba(255,255,255,0.45);margin-bottom:4px;
+}
+.ct-company{font-size:18px;font-weight:800;color:#fff;margin-bottom:2px;letter-spacing:-0.3px}
+.ct-sector{font-size:12px;color:#93C5FD;font-weight:600}
+.ct-badge{
+  font-size:11px;font-weight:800;letter-spacing:0.5px;text-transform:uppercase;
+  padding:6px 14px;border-radius:20px;white-space:nowrap;flex-shrink:0;
+  border:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.75);
+  background:rgba(255,255,255,0.08);
+}
+.case-body{padding:26px 28px}
+.case-lead{
+  font-size:12px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;
+  color:var(--slate-light);margin-bottom:10px;
+}
+.case-scenario{
+  font-size:15px;color:#1E293B;line-height:1.75;
+  padding:18px 20px;
+  background:#F8FAFF;
+  border-radius:10px;
+  border-left:3px solid var(--primary);
+}
+
+/* Task prompt */
+.task-prompt{
+  background:var(--white);border-radius:var(--radius);
+  border:1px solid var(--border);
+  padding:20px 24px;margin-bottom:16px;
+  box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:14px;
+}
+.tp-icon{font-size:22px;flex-shrink:0}
+.tp-text{font-size:14px;color:var(--dark);font-weight:600;line-height:1.45}
+.tp-text span{color:var(--primary);font-weight:800}
+
+/* Classification cards */
+.classify-label{
+  font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;
+  color:var(--slate);margin-bottom:10px;
+}
+.classify-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+  margin-bottom:16px;
+}
+.cls-card{
+  background:var(--white);
+  border:2px solid var(--border);
+  border-radius:14px;
+  padding:20px 16px;
+  cursor:pointer;
+  transition:all 0.2s;
+  text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+}
+.cls-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,0.09)}
+.cls-card.disabled{pointer-events:none;opacity:0.45}
+.cls-card.hover-dt:hover{border-color:var(--dt-color);background:var(--dt-bg)}
+.cls-card.hover-di:hover{border-color:var(--di-color);background:var(--di-bg)}
+.cls-card.hover-lr:hover{border-color:var(--lr-color);background:var(--lr-bg)}
+.cls-card.selected-dt{border-color:var(--dt-color);background:var(--dt-bg)}
+.cls-card.selected-di{border-color:var(--di-color);background:var(--di-bg)}
+.cls-card.selected-lr{border-color:var(--lr-color);background:var(--lr-bg)}
+.cls-icon{
+  width:44px;height:44px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;
+}
+.dt-icon{background:var(--dt-mid)}
+.di-icon{background:var(--di-mid)}
+.lr-icon{background:var(--lr-mid)}
+.cls-title{font-size:13px;font-weight:800;line-height:1.3}
+.dt-title{color:var(--dt-color)}
+.di-title{color:var(--di-color)}
+.lr-title{color:var(--lr-color)}
+.cls-hint{font-size:11px;color:var(--slate);line-height:1.4}
+
+/* Feedback panel */
+#feedback-panel{
+  display:none;
+  background:var(--white);border-radius:var(--radius);
+  border:1px solid var(--border);
+  overflow:hidden;
+  box-shadow:var(--shadow);
+  margin-bottom:16px;
+  animation:slideDown 0.35s cubic-bezier(.4,0,.2,1);
+}
+@keyframes slideDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+.fb-header{
+  padding:16px 22px;
+  display:flex;align-items:center;gap:12px;
+}
+.fb-header.correct{background:#ECFDF5;border-bottom:1px solid #A7F3D0}
+.fb-header.incorrect{background:#FEF2F2;border-bottom:1px solid #FECACA}
+.fb-verdict{font-size:15px;font-weight:800}
+.fb-verdict.correct{color:var(--correct)}
+.fb-verdict.incorrect{color:var(--wrong)}
+.fb-icon{font-size:22px}
+.fb-body{padding:18px 22px}
+.fb-answer-row{
+  display:flex;align-items:center;gap:8px;margin-bottom:12px;
+  flex-wrap:wrap;
+}
+.fb-label{font-size:12px;color:var(--slate);font-weight:600}
+.fb-tag{
+  font-size:12px;font-weight:800;padding:4px 12px;border-radius:20px;
+}
+.fb-tag-dt{background:var(--dt-bg);color:var(--dt-color);border:1px solid var(--dt-border)}
+.fb-tag-di{background:var(--di-bg);color:var(--di-color);border:1px solid var(--di-border)}
+.fb-tag-lr{background:var(--lr-bg);color:var(--lr-color);border:1px solid var(--lr-border)}
+.fb-explain{font-size:14px;color:#334155;line-height:1.7}
+.fb-key-point{
+  margin-top:12px;padding:12px 14px;
+  background:#F8FAFF;border-radius:10px;border-left:3px solid var(--primary);
+  font-size:13px;color:#1E40AF;font-weight:600;line-height:1.5;
+}
+
+#btn-next{
+  width:100%;padding:15px;
+  background:var(--primary);color:#fff;
+  border:none;border-radius:12px;
+  font-family:var(--font);font-size:15px;font-weight:800;
+  cursor:pointer;transition:all 0.2s;
+  display:none;letter-spacing:-0.2px;
+}
+#btn-next:hover{background:#1E40AF;transform:translateY(-1px);box-shadow:0 6px 20px rgba(29,78,216,0.3)}
+
+/* ══════════ RESULTS SCREEN ══════════ */
+#screen-results{
+  padding:0 20px 60px;
+  justify-content:flex-start;
+  align-items:center;
+}
+.results-hero{
+  width:100%;
+  background:linear-gradient(135deg,#1E3A6E 0%,#1D4ED8 60%,#4F46E5 100%);
+  padding:48px 20px 44px;
+  text-align:center;
+  margin-bottom:0;
+}
+.rh-badge{
+  display:inline-block;
+  font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  color:#93C5FD;margin-bottom:16px;
+}
+.rh-title{font-size:28px;font-weight:800;color:#fff;letter-spacing:-0.5px;margin-bottom:24px}
+.score-display{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:130px;height:130px;border-radius:50%;
+  border:6px solid rgba(255,255,255,0.25);
+  background:rgba(255,255,255,0.08);
+  flex-direction:column;gap:2px;
+  margin-bottom:18px;
+  position:relative;
+}
+.score-ring-svg{position:absolute;top:0;left:0;width:100%;height:100%}
+.score-num{font-size:42px;font-weight:800;color:#fff;line-height:1;position:relative;z-index:1}
+.score-denom{font-size:14px;color:rgba(255,255,255,0.6);font-weight:600;position:relative;z-index:1}
+.rh-verdict{
+  display:inline-block;
+  font-size:15px;font-weight:700;padding:10px 24px;border-radius:24px;margin-bottom:8px;
+}
+.rv-excellent{background:rgba(5,150,105,0.25);color:#6EE7B7}
+.rv-good{background:rgba(59,130,246,0.25);color:#93C5FD}
+.rv-developing{background:rgba(245,158,11,0.25);color:#FCD34D}
+.rh-sub{font-size:13px;color:rgba(255,255,255,0.6)}
+
+.results-body{max-width:780px;width:100%;padding-top:32px}
+
+/* Breakdown grid */
+.results-breakdown{
+  background:var(--white);border-radius:var(--radius);
+  border:1px solid var(--border);overflow:hidden;
+  box-shadow:var(--shadow);margin-bottom:20px;
+}
+.rb-header{
+  background:#F8FAFF;border-bottom:1px solid var(--border);
+  padding:16px 24px;font-size:14px;font-weight:700;color:var(--dark);
+  display:flex;align-items:center;gap:8px;
+}
+.result-row{
+  display:grid;grid-template-columns:36px 1fr auto;gap:12px;
+  padding:16px 22px;border-bottom:1px solid var(--border);
+  align-items:center;
+}
+.result-row:last-child{border-bottom:none}
+.rr-num{
+  width:32px;height:32px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:800;color:#fff;flex-shrink:0;
+}
+.rr-num.correct{background:var(--correct)}
+.rr-num.wrong{background:var(--wrong)}
+.rr-company{font-size:13px;font-weight:700;color:var(--dark);margin-bottom:2px}
+.rr-chosen{font-size:12px;color:var(--slate)}
+.rr-badge{font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px}
+.rr-badge.correct{background:var(--lr-bg);color:var(--lr-color)}
+.rr-badge.wrong{background:var(--dt-bg);color:var(--dt-color)}
+
+/* Concept recap */
+.concept-recap{
+  background:var(--white);border-radius:var(--radius);
+  border:1px solid var(--border);
+  padding:24px 26px;margin-bottom:20px;
+  box-shadow:var(--shadow);
+}
+.cr-header{font-size:14px;font-weight:700;color:var(--dark);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.cr-item{
+  display:flex;gap:12px;align-items:flex-start;
+  padding:12px 0;border-bottom:1px solid var(--border);
+}
+.cr-item:last-child{border-bottom:none}
+.cr-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.cr-text{font-size:13.5px;color:#334155;line-height:1.6}
+.cr-text strong{color:var(--dark)}
+
+#btn-restart{
+  width:100%;padding:15px;
+  background:var(--primary);color:#fff;
+  border:none;border-radius:14px;
+  font-family:var(--font);font-size:16px;font-weight:800;
+  cursor:pointer;transition:all 0.2s;
+}
+#btn-restart:hover{background:#1E40AF;transform:translateY(-1px);box-shadow:0 6px 20px rgba(29,78,216,0.3)}
+.results-footer{text-align:center;margin-top:16px;font-size:12px;color:var(--slate-light)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:600px){
+  .concept-grid{grid-template-columns:1fr}
+  .classify-grid{grid-template-columns:1fr}
+  .cls-card{flex-direction:row;text-align:left;gap:14px;padding:16px}
+  .cls-icon{flex-shrink:0}
+  .intro-hero h1{font-size:26px}
+  #topbar{padding:0 16px}
+  .case-body,.case-top{padding:18px 18px}
+  .results-body{padding-top:24px}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <div class="tb-logo-text">AI Governance</div>
+  <div class="tb-divider"></div>
+  <div class="tb-title">Review Console</div>
+  <div class="tb-spacer"></div>
+  <div class="tb-step" id="tb-step" style="display:none">Case 1 of 6</div>
+  <div class="tb-uni">Nexford University</div>
+</div>
+<div id="progress-track"><div id="progress-fill"></div></div>
+
+<!-- ══════════ INTRO SCREEN ══════════ -->
+<div id="screen-intro" class="screen active">
+  <div class="intro-hero">
+    <div class="intro-chip">📋 BUS3150 · Module 5 · Section 1</div>
+    <h1>The Myth of<br><em>Objective Math</em></h1>
+    <p>AI systems learn from historical data — and so they inherit the biases of the past. Your job is to spot when that goes wrong.</p>
+  </div>
+  <div class="intro-content">
+    <div class="intro-role-card">
+      <div class="irc-icon">🕵️</div>
+      <div>
+        <div class="irc-label">Your Role</div>
+        <div class="irc-title">Junior AI Governance Reviewer — BrightTech Governance Unit</div>
+        <div class="irc-desc">Six case files have arrived on your desk. Each describes a real business scenario involving an AI system. Your task: classify each case by identifying the type of legal and ethical risk present.</div>
+      </div>
+    </div>
+
+    <div class="intro-concepts">
+      <div class="ic-header">📚 The Three Classifications You Will Apply</div>
+      <div class="concept-grid">
+        <div class="concept-pill cp-dt">
+          <div class="cp-icon">⚠️</div>
+          <div class="cp-label">Disparate Treatment</div>
+          <div class="cp-desc">The system <strong>explicitly uses</strong> a protected characteristic (e.g. gender, race, age) to disadvantage a person. This is intentional by design.</div>
+        </div>
+        <div class="concept-pill cp-di">
+          <div class="cp-icon">📊</div>
+          <div class="cp-label">Disparate Impact</div>
+          <div class="cp-desc">The system uses <strong>neutral-sounding factors</strong> but produces outcomes that disproportionately harm a protected group. Intent does not matter — the outcome does.</div>
+        </div>
+        <div class="concept-pill cp-lr">
+          <div class="cp-icon">✅</div>
+          <div class="cp-label">Low Risk / No Clear Bias</div>
+          <div class="cp-desc">The system applies <strong>consistent, job-relevant criteria</strong> with no significant disparity in outcomes across groups. No clear legal risk is present.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="intro-note">
+      <span>💡</span>
+      <div>Remember: organizations can face serious legal and ethical consequences even when discrimination is <strong>completely unintentional</strong>. In AI law, the outcome matters more than the intent.</div>
+    </div>
+
+    <button id="btn-start" onclick="startSim()">Begin Case Review →</button>
+    <div class="intro-footer">Nexford University · BUS3150 Legal Frameworks for Automation and AI Liability · 6 scenarios · ~6 minutes</div>
+  </div>
+</div>
+
+<!-- ══════════ SIM SCREEN ══════════ -->
+<div id="screen-sim" class="screen">
+  <div class="sim-content">
+    <!-- Step trail -->
+    <div class="step-trail" id="step-trail"></div>
+
+    <!-- Case file card -->
+    <div class="case-card" id="case-card">
+      <div class="case-top">
+        <div class="ct-left">
+          <div class="ct-ref" id="c-ref">CASE-001</div>
+          <div class="ct-company" id="c-company">Company Name</div>
+          <div class="ct-sector" id="c-sector">Sector</div>
+        </div>
+        <div class="ct-badge" id="c-badge">Area</div>
+      </div>
+      <div class="case-body">
+        <div class="case-lead">📁 Case Summary</div>
+        <div class="case-scenario" id="c-scenario"></div>
+      </div>
+    </div>
+
+    <!-- Task prompt -->
+    <div class="task-prompt">
+      <div class="tp-icon">⚖️</div>
+      <div class="tp-text">As the governance reviewer, <span>classify this scenario</span>: Does this situation represent Disparate Treatment, Disparate Impact, or Low Risk with no clear bias?</div>
+    </div>
+
+    <!-- Classification options -->
+    <div class="classify-label">Select your classification:</div>
+    <div class="classify-grid" id="classify-grid">
+      <div class="cls-card hover-dt" id="cls-dt" onclick="classify('dt')">
+        <div class="cls-icon dt-icon">⚠️</div>
+        <div class="cls-title dt-title">Disparate Treatment</div>
+        <div class="cls-hint">Intentional — protected characteristic explicitly used</div>
+      </div>
+      <div class="cls-card hover-di" id="cls-di" onclick="classify('di')">
+        <div class="cls-icon di-icon">📊</div>
+        <div class="cls-title di-title">Disparate Impact</div>
+        <div class="cls-hint">Unintentional — neutral system, harmful outcome</div>
+      </div>
+      <div class="cls-card hover-lr" id="cls-lr" onclick="classify('lr')">
+        <div class="cls-icon lr-icon">✅</div>
+        <div class="cls-title lr-title">Low Risk / No Clear Bias</div>
+        <div class="cls-hint">Consistent criteria, no significant disparity</div>
+      </div>
+    </div>
+
+    <!-- Feedback -->
+    <div id="feedback-panel">
+      <div class="fb-header" id="fb-header">
+        <div class="fb-icon" id="fb-icon"></div>
+        <div class="fb-verdict" id="fb-verdict"></div>
+      </div>
+      <div class="fb-body">
+        <div class="fb-answer-row">
+          <span class="fb-label">Correct classification:</span>
+          <span class="fb-tag" id="fb-correct-tag"></span>
+        </div>
+        <div class="fb-explain" id="fb-explain"></div>
+        <div class="fb-key-point" id="fb-key-point"></div>
+      </div>
+    </div>
+
+    <button id="btn-next"></button>
+  </div>
+</div>
+
+<!-- ══════════ RESULTS SCREEN ══════════ -->
+<div id="screen-results" class="screen">
+  <div class="results-hero">
+    <div class="rh-badge">📋 Governance Review — Performance Report</div>
+    <h2 class="rh-title">BrightTech AI Governance Unit</h2>
+    <div class="score-display" id="score-display">
+      <svg class="score-ring-svg" viewBox="0 0 130 130" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="65" cy="65" r="56" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="10"/>
+        <circle id="score-ring" cx="65" cy="65" r="56" fill="none" stroke="#60A5FA" stroke-width="10"
+          stroke-dasharray="351.86" stroke-dashoffset="351.86"
+          stroke-linecap="round" transform="rotate(-90 65 65)"
+          style="transition:stroke-dashoffset 1.1s cubic-bezier(.4,0,.2,1)"/>
+      </svg>
+      <div class="score-num" id="r-score-num">0</div>
+      <div class="score-denom">out of 6</div>
+    </div>
+    <div id="r-verdict-badge"></div>
+    <div class="rh-sub" id="r-verdict-sub"></div>
+  </div>
+  <div class="results-body">
+
+    <!-- Case breakdown -->
+    <div class="results-breakdown">
+      <div class="rb-header">📂 Case-by-Case Review</div>
+      <div id="result-rows"></div>
+    </div>
+
+    <!-- Concept recap -->
+    <div class="concept-recap">
+      <div class="cr-header">📚 Key Governance Principles to Remember</div>
+      <div class="cr-item">
+        <div class="cr-dot" style="background:var(--dt-color)"></div>
+        <div class="cr-text"><strong>Disparate Treatment</strong> is about intent — a protected characteristic is deliberately built into the system's logic. It is explicitly illegal and indefensible.</div>
+      </div>
+      <div class="cr-item">
+        <div class="cr-dot" style="background:var(--di-color)"></div>
+        <div class="cr-text"><strong>Disparate Impact</strong> is about outcome — a seemingly neutral system produces disproportionate harm to a protected group. Intent is irrelevant. The business must prove the algorithm is a genuine business necessity with no less discriminatory alternative.</div>
+      </div>
+      <div class="cr-item">
+        <div class="cr-dot" style="background:#94A3B8"></div>
+        <div class="cr-text"><strong>Historical data carries bias.</strong> AI trained on the past will automate the inequities of the past — sometimes through obvious factors, sometimes through hidden proxy variables like zip code or graduation year.</div>
+      </div>
+      <div class="cr-item">
+        <div class="cr-dot" style="background:var(--lr-color)"></div>
+        <div class="cr-text"><strong>Responsible governance</strong> requires reviewing AI outcomes — not just inputs — before deployment and continuously thereafter. Saying "we didn't mean to discriminate" is not a legal defence.</div>
+      </div>
+    </div>
+
+    <button id="btn-restart" onclick="restartSim()">Review Another Set of Cases →</button>
+    <div class="results-footer">Nexford University · BUS3150 Legal Frameworks for Automation and AI Liability · Module 5 Section 1</div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// DATA
+// ══════════════════════════════════════
+var CASES = [
+  {
+    ref: 'CASE-001',
+    company: 'Meridian Financial Services',
+    sector: 'Banking & Financial Services',
+    badge: 'Hiring',
+    scenario: 'Meridian built an internal AI tool to rank job applicants for junior analyst roles. During a compliance audit, reviewers discovered that the algorithm included a hidden variable called "Gender_Score" — male applicants received an automatic +10 point bonus, while female applicants received a -10 point deduction in their final ranking. HR managers were unaware this was programmed into the system.',
+    correct: 'dt',
+    verdict_correct: '✅ Correct Classification',
+    verdict_wrong: '❌ Not Quite',
+    explain: 'Even though HR managers were unaware, someone deliberately programmed gender as an explicit positive or negative weighting in the algorithm. The system was designed to treat applicants differently based on a protected characteristic (gender). This is the definition of Disparate Treatment — the discriminatory intent is built directly into the system\'s design, regardless of who knew about it.',
+    key_point: 'Disparate Treatment does not require every employee to be aware of the bias. If the algorithm itself explicitly uses a protected characteristic to advantage or disadvantage individuals, the organisation is legally exposed.'
+  },
+  {
+    ref: 'CASE-002',
+    company: 'ClearPath Lending',
+    sector: 'Consumer Lending',
+    badge: 'Lending',
+    scenario: 'ClearPath deployed an AI loan approval system trained on 12 years of historical loan performance data. An independent audit revealed the system approves 79% of applications from White applicants but only 38% from minority applicants. The algorithm does not include race anywhere in its inputs — it evaluates credit score, employment type, and loan-to-income ratio. The company maintains it never intended to discriminate.',
+    correct: 'di',
+    verdict_correct: '✅ Correct Classification',
+    verdict_wrong: '❌ Not Quite',
+    explain: 'The key signal here is a large, statistically significant gap in approval outcomes across racial groups — 79% versus 38% — despite race not being an explicit input. This is a textbook example of Disparate Impact. Historical data from an era of unequal access to credit contains embedded patterns that the AI has learned and amplified. The company\'s statement that it "never intended to discriminate" is legally irrelevant: in AI law, the outcome is what courts examine, not the intent.',
+    key_point: 'Disparate Impact does not require intent. If a neutral-seeming algorithm produces measurably worse outcomes for a protected group, the organisation bears the burden of proving it is a business necessity with no less discriminatory alternative.'
+  },
+  {
+    ref: 'CASE-003',
+    company: 'ProShield Insurance',
+    sector: 'Insurance',
+    badge: 'Insurance Pricing',
+    scenario: 'ProShield\'s AI pricing engine sets car insurance premiums based on driving history, vehicle type, and residential zip code. An internal analysis found that premiums in predominantly minority zip codes are 45% higher than in predominantly White zip codes — even for drivers with identical driving records and the same vehicle. The company\'s data team says zip code is simply a statistical risk factor, not a demographic variable.',
+    correct: 'di',
+    verdict_correct: '✅ Correct Classification',
+    verdict_wrong: '❌ Not Quite',
+    explain: 'Zip code is a classic example of a proxy variable — a neutral-sounding data point that is strongly correlated with race due to historical housing segregation. Even though race is not explicitly in the model, using zip code effectively reproduces the same discriminatory outcome as if race had been used directly. The identical-driver comparison (same record, same vehicle, different zip code, 45% price gap) makes the disparate impact clear and measurable. The data team\'s explanation does not remove the legal exposure.',
+    key_point: 'Proxy discrimination occurs when an AI uses a variable that is not a protected characteristic but is highly correlated with one. Removing race from the dataset does not protect an organisation if a proxy variable like zip code, neighbourhood, or distance from a city centre produces the same effect.'
+  },
+  {
+    ref: 'CASE-004',
+    company: 'NextGen Staffing Agency',
+    sector: 'Recruitment Screening',
+    badge: 'Recruitment',
+    scenario: 'NextGen uses an AI resume screening tool to shortlist candidates for client companies. A compliance review discovered that the algorithm was programmed to assign zero points to any candidate whose CV mentioned phrases such as "women\'s leadership award," "LGBTQ+ network," or "diversity committee membership" — treating these affiliations as negative signals for hiring suitability. Candidates without such affiliations were not penalised.',
+    correct: 'dt',
+    verdict_correct: '✅ Correct Classification',
+    verdict_wrong: '❌ Not Quite',
+    explain: 'The system was deliberately designed to penalise specific affiliations that are associated with protected characteristics. Explicitly programming an algorithm to zero-score candidates based on their connection to women\'s groups or LGBTQ+ networks is intentional discrimination — the design of the system reflects the discriminatory intent, even if it is framed as a "scoring rule" rather than a direct reference to gender or sexual orientation. This constitutes Disparate Treatment.',
+    key_point: 'Disparate Treatment does not always use the exact words "race" or "gender." If a system is deliberately designed to disadvantage individuals because of their association with a protected group — through code words, affiliated organisations, or filtered phrases — it is still intentional discrimination.'
+  },
+  {
+    ref: 'CASE-005',
+    company: 'TechCore Systems',
+    sector: 'Technology & Cybersecurity',
+    badge: 'Hiring',
+    scenario: 'TechCore uses an AI screening tool to filter applications for a cloud security engineer role. The tool automatically filters out any candidate who does not hold a verified CCSP or AWS Security Specialty certification, both of which are mandatory regulatory requirements for the role under industry compliance standards. Approval rates across demographic groups are roughly equal: 34% for male applicants and 37% for female applicants pass the filter.',
+    correct: 'lr',
+    verdict_correct: '✅ Correct Classification',
+    verdict_wrong: '❌ Not Quite',
+    explain: 'This scenario presents a legitimate, job-relevant, equally applied qualification requirement. The certification is a regulatory compliance requirement for the specific role — not an arbitrary barrier. The outcome data confirms the requirement is not producing a disparate impact: approval rates are comparable across demographic groups (34% vs 37%). There is no protected characteristic being used explicitly, and no significant outcome disparity. The filter reflects a genuine business necessity applied consistently.',
+    key_point: 'Not every AI screening decision is discriminatory. A Low Risk classification is appropriate when: (1) the criteria used are genuinely job-relevant; (2) they are applied consistently to all applicants; and (3) the outcome data shows no significant disparity across protected groups.'
+  },
+  {
+    ref: 'CASE-006',
+    company: 'Horizon Micro-Finance',
+    sector: 'Small Business Lending',
+    badge: 'Lending',
+    scenario: 'Horizon\'s AI model for small business loans includes "distance from the central business district" as a factor in assessing business viability. Applicants located further from the city centre receive lower viability scores. A demographic analysis commissioned by the regulator found that this factor disproportionately affects minority-owned businesses, which are historically concentrated in outer urban areas due to decades of urban planning and zoning policies beyond their control.',
+    correct: 'di',
+    verdict_correct: '✅ Correct Classification',
+    verdict_wrong: '❌ Not Quite',
+    explain: '"Distance from the city centre" sounds like a perfectly neutral business variable. However, its effect is not neutral. Because of structural, historical factors in urban planning — including discriminatory zoning and redlining — minority-owned businesses are disproportionately located further from city centres. When a facially neutral factor produces measurably worse outcomes for a protected group as a direct consequence of historical discrimination, this constitutes Disparate Impact. Horizon\'s intent is irrelevant — the harm caused to minority business owners is real and legally actionable.',
+    key_point: 'Disparate Impact can arise from variables that seem entirely reasonable but are historically loaded. Geographic factors, distance-based scoring, and neighbourhood-level data can all act as proxies for race or class. Governance reviewers must ask: "Even if this factor seems logical, does it disproportionately harm any protected group in practice?"'
+  }
+];
+
+// ══════════════════════════════════════
+// STATE
+// ══════════════════════════════════════
+var ST = {idx:0, score:0, history:[], decided:false};
+
+// ══════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════
+function classLabel(key){
+  if(key==='dt') return 'Disparate Treatment';
+  if(key==='di') return 'Disparate Impact';
+  return 'Low Risk / No Clear Bias';
+}
+function classTagClass(key){
+  if(key==='dt') return 'fb-tag-dt';
+  if(key==='di') return 'fb-tag-di';
+  return 'fb-tag-lr';
+}
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active')});
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ══════════════════════════════════════
+// STEP TRAIL
+// ══════════════════════════════════════
+function buildTrail(){
+  var t = document.getElementById('step-trail');
+  t.innerHTML='';
+  CASES.forEach(function(_,i){
+    if(i>0){
+      var line=document.createElement('div');
+      line.className='step-line';
+      line.id='line-'+(i-1);
+      t.appendChild(line);
+    }
+    var node=document.createElement('div');
+    node.className='step-node';
+    var dot=document.createElement('div');
+    dot.className='step-dot';
+    dot.id='dot-'+i;
+    dot.textContent=i+1;
+    node.appendChild(dot);
+    t.appendChild(node);
+  });
+  updateTrail();
+}
+
+function updateTrail(){
+  CASES.forEach(function(_,i){
+    var dot=document.getElementById('dot-'+i);
+    dot.className='step-dot';
+    var h=ST.history[i];
+    if(i===ST.idx){
+      dot.classList.add('active');
+    } else if(h){
+      dot.classList.add(h.correct?'done-correct':'done-wrong');
+      dot.textContent=h.correct?'✓':'✗';
+      if(i>0){
+        var line=document.getElementById('line-'+(i-1));
+        if(line) line.classList.add('done');
+      }
+    }
+  });
+}
+
+function updateProgress(){
+  var pct = (ST.idx/CASES.length)*100;
+  document.getElementById('progress-fill').style.width = pct+'%';
+  document.getElementById('tb-step').textContent = 'Case '+(ST.idx+1)+' of '+CASES.length;
+}
+
+// ══════════════════════════════════════
+// RENDER CASE
+// ══════════════════════════════════════
+function renderCase(){
+  ST.decided=false;
+  var c=CASES[ST.idx];
+  document.getElementById('c-ref').textContent=c.ref;
+  document.getElementById('c-company').textContent=c.company;
+  document.getElementById('c-sector').textContent=c.sector;
+  document.getElementById('c-badge').textContent=c.badge;
+  document.getElementById('c-scenario').textContent=c.scenario;
+
+  // reset cards
+  ['dt','di','lr'].forEach(function(k){
+    var card=document.getElementById('cls-'+k);
+    card.className='cls-card hover-'+k;
+  });
+
+  // hide feedback + next
+  document.getElementById('feedback-panel').style.display='none';
+  var btn=document.getElementById('btn-next');
+  btn.style.display='none';
+  btn.textContent = ST.idx<CASES.length-1 ? 'Next Case →' : 'View My Performance Report →';
+  btn.onclick = ST.idx<CASES.length-1 ? nextCase : showResults;
+
+  updateTrail();
+  updateProgress();
+}
+
+// ══════════════════════════════════════
+// CLASSIFY
+// ══════════════════════════════════════
+function classify(chosen){
+  if(ST.decided) return;
+  ST.decided=true;
+  var c=CASES[ST.idx];
+  var isCorrect=(chosen===c.correct);
+  if(isCorrect) ST.score++;
+
+  // style chosen card
+  ['dt','di','lr'].forEach(function(k){
+    var card=document.getElementById('cls-'+k);
+    if(k===chosen){
+      card.classList.add('selected-'+k);
+    } else {
+      card.classList.add('disabled');
+    }
+  });
+
+  // save history
+  ST.history[ST.idx]={correct:isCorrect, company:c.company, chosen:chosen, answer:c.correct};
+
+  // feedback
+  var fp=document.getElementById('feedback-panel');
+  fp.style.display='block';
+  var header=document.getElementById('fb-header');
+  header.className='fb-header '+(isCorrect?'correct':'incorrect');
+  document.getElementById('fb-icon').textContent=isCorrect?'✅':'❌';
+  var verdict=document.getElementById('fb-verdict');
+  verdict.className='fb-verdict '+(isCorrect?'correct':'incorrect');
+  verdict.textContent=isCorrect?c.verdict_correct:c.verdict_wrong;
+
+  var ct=document.getElementById('fb-correct-tag');
+  ct.textContent=classLabel(c.correct);
+  ct.className='fb-tag '+classTagClass(c.correct);
+
+  document.getElementById('fb-explain').textContent=c.explain;
+  document.getElementById('fb-key-point').textContent='💡 '+c.key_point;
+
+  // show next
+  var btn=document.getElementById('btn-next');
+  btn.style.display='block';
+
+  setTimeout(function(){fp.scrollIntoView({behavior:'smooth',block:'nearest'})},100);
+}
+
+// ══════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════
+function nextCase(){
+  ST.idx++;
+  renderCase();
+  document.getElementById('step-trail').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ══════════════════════════════════════
+// RESULTS
+// ══════════════════════════════════════
+function showResults(){
+  showScreen('screen-results');
+  document.getElementById('progress-fill').style.width='100%';
+  document.getElementById('tb-step').style.display='none';
+
+  var s=ST.score;
+  var circ=351.86;
+  var offset=circ*(1-s/6);
+  setTimeout(function(){
+    document.getElementById('score-ring').style.strokeDashoffset=offset;
+    // count up
+    var el=document.getElementById('r-score-num');
+    var cur=0;
+    var t=setInterval(function(){
+      cur=Math.min(s,cur+1);
+      el.textContent=cur;
+      if(cur>=s) clearInterval(t);
+    },120);
+  },300);
+
+  // colour ring by score
+  var ring=document.getElementById('score-ring');
+  if(s>=5) ring.style.stroke='#34D399';
+  else if(s>=3) ring.style.stroke='#60A5FA';
+  else ring.style.stroke='#FCD34D';
+
+  var vb=document.getElementById('r-verdict-badge');
+  var vs=document.getElementById('r-verdict-sub');
+  if(s>=5){
+    vb.innerHTML='<span class="rh-verdict rv-excellent">🎉 Excellent Governance Awareness</span>';
+    vs.textContent='You demonstrated a strong ability to distinguish between the key legal risk categories. Well done.';
+  } else if(s>=3){
+    vb.innerHTML='<span class="rh-verdict rv-good">📋 Developing — Keep Reviewing</span>';
+    vs.textContent='Good progress. Some scenarios caught you out — review the feedback to sharpen your classification instincts.';
+  } else {
+    vb.innerHTML='<span class="rh-verdict rv-developing">⚠️ Needs Further Review</span>';
+    vs.textContent='The distinctions between these concepts take practice. Revisit the case feedback below and try again.';
+  }
+
+  var rows=document.getElementById('result-rows');
+  rows.innerHTML=ST.history.map(function(h,i){
+    var c=CASES[i];
+    var nc=h.correct?'correct':'wrong';
+    return '<div class="result-row">'
+      +'<div class="rr-num '+nc+'">'+(h.correct?'✓':'✗')+'</div>'
+      +'<div><div class="rr-company">'+c.company+'</div>'
+      +'<div class="rr-chosen">You chose: <strong>'+classLabel(h.chosen)+'</strong>'
+      +(h.correct?'':' &nbsp;→&nbsp; Correct: <strong>'+classLabel(h.answer)+'</strong>')+'</div></div>'
+      +'<div class="rr-badge '+nc+'">'+(h.correct?'Correct':'Review')+'</div>'
+      +'</div>';
+  }).join('');
+}
+
+// ══════════════════════════════════════
+// START / RESTART
+// ══════════════════════════════════════
+function startSim(){
+  ST={idx:0,score:0,history:[],decided:false};
+  showScreen('screen-sim');
+  document.getElementById('tb-step').style.display='flex';
+  buildTrail();
+  renderCase();
+}
+
+function restartSim(){
+  showScreen('screen-intro');
+  document.getElementById('progress-fill').style.width='0%';
+  document.getElementById('tb-step').style.display='none';
+}
+
+// init
+document.addEventListener('DOMContentLoaded',function(){
+  showScreen('screen-intro');
+});
+</script>
+</body>
+</html>
